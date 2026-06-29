@@ -1,0 +1,21 @@
+<launch>
+  <arg name="map_file" default="$(find comparacao_slam_husky)/maps/map_gmapping.yaml"/>
+  <arg name="map_name" default="gmapping"/>
+  
+  <!-- Servidor de mapas -->
+  <node name="map_server" pkg="map_server" type="map_server" args="$(arg map_file)" />
+
+  <!-- AMCL -->
+  <node pkg="amcl" type="amcl" name="amcl" output="screen">
+    <remap from="scan" to="/front/scan"/>
+    <param name="odom_frame_id" value="odom"/>
+    <param name="base_frame_id" value="base_link"/>
+    <param name="global_frame_id" value="map"/>
+    <param name="use_map_topic" value="true"/>
+  </node>
+
+  <!-- Avaliador de métricas -->
+  <node pkg="comparacao_slam_husky" type="evaluate_amcl.py" name="evaluate_amcl" output="screen">
+    <param name="map_name" value="$(arg map_name)"/>
+  </node>
+</launch>
